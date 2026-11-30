@@ -59,6 +59,7 @@ void ADoorGimmick::OnActivate_Implementation()
 				break;
 			}
 		}
+		UE_LOG(LogTemp, Warning, TEXT("2. DoorGimmick OnActivate_Implementation ENTERED! RequiredSwitches count = %d"), RequiredSwitches.Num());
 
 		if (!bAllSwitchesOn)
 		{

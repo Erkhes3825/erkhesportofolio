@@ -1,6 +1,7 @@
 #include "PressureSwitch.h"
 #include "GameFramework/Character.h"
 #include "DoorGimmick.h"
+#include "SwitchableInterface.h"
 
 APressureSwitch::APressureSwitch()
 {
@@ -8,15 +9,12 @@ APressureSwitch::APressureSwitch()
 
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootComponent"));
 
-	
 	BaseMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseMesh"));
 	BaseMesh->SetupAttachment(RootComponent);
 
-	
 	ButtonMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ButtonMesh"));
 	ButtonMesh->SetupAttachment(BaseMesh);
 
-	
 	TriggerBox = CreateDefaultSubobject<UBoxComponent>(TEXT("TriggerBox"));
 	TriggerBox->SetupAttachment(BaseMesh);
 	TriggerBox->SetCollisionProfileName(TEXT("Trigger"));
@@ -26,7 +24,6 @@ void APressureSwitch::BeginPlay()
 {
 	Super::BeginPlay();
 
-	
 	if (TriggerBox)
 	{
 		TriggerBox->OnComponentBeginOverlap.AddDynamic(this, &APressureSwitch::OnOverlapBegin);
@@ -38,13 +35,11 @@ bool APressureSwitch::IsValidTriggerActor(AActor* Actor, UPrimitiveComponent* Co
 {
 	if (!Actor || Actor == this) return false;
 
-	
 	if (Cast<ACharacter>(Actor))
 	{
 		return true;
 	}
 
-	
 	if (Component && Component->IsSimulatingPhysics())
 	{
 		return true;
@@ -64,9 +59,23 @@ void APressureSwitch::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor
 			bIsActivated = true;
 			UE_LOG(LogTemp, Warning, TEXT("Pressure Switch ACTIVATED!"));
 
-			
 			OnSwitchStateChanged.Broadcast(true);
+
+			// ISwitchableInterface 経由でドアを開く
+			if (TargetDoor && TargetDoor->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
+			{
+				ISwitchableInterface::Execute_OnActivate(TargetDoor);
+			}
 		}
+	}
+	if (TargetDoor && TargetDoor->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("1. Calling Execute_OnActivate on TargetDoor!"));
+		ISwitchableInterface::Execute_OnActivate(TargetDoor);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("TargetDoor is NULL or does NOT implement ISwitchableInterface!"));
 	}
 }
 
@@ -81,9 +90,13 @@ void APressureSwitch::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* 
 			bIsActivated = false;
 			UE_LOG(LogTemp, Warning, TEXT("Pressure Switch DEACTIVATED!"));
 
-			
 			OnSwitchStateChanged.Broadcast(false);
+
+			// ISwitchableInterface 経由でドアを閉じる
+			if (TargetDoor && TargetDoor->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
+			{
+				ISwitchableInterface::Execute_OnActivate(TargetDoor);
+			}
 		}
 	}
 }
-
