@@ -55,6 +55,9 @@ AMyProjectCharacter::AMyProjectCharacter()
 
 void AMyProjectCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AMyProjectCharacter::Interact);
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
@@ -140,11 +143,22 @@ void AMyProjectCharacter::BeginPlay()
 			CrosshairWidgetInstance->AddToViewport();
 		}
 	}
+
+	if (InteractWidgetClass)
+	{
+		InteractWidgetInstance = CreateWidget<UUserWidget>(GetWorld(), InteractWidgetClass);
+		if (InteractWidgetInstance)
+		{
+			InteractWidgetInstance->AddToViewport();
+			InteractWidgetInstance->SetVisibility(ESlateVisibility::Hidden);	
+		}
+	}
 }
 
 void AMyProjectCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	CheckForInteractable();
 
 	
 	if (bIsHolding && PhysicsHandle && PhysicsHandle->GetGrabbedComponent())
@@ -203,4 +217,21 @@ void AMyProjectCharacter::GrabOrRelease()
 			bIsHolding = true;
 		}
 	}
+}
+void AMyProjectCharacter::CheckForInteractable()
+{
+	FVector Start;
+	FRotator ViewRot;
+	GetActorEyesViewPoint(Start, ViewRot);
+	FVector End = Start + (ViewRot.Vector() * InteractDistance);
+
+	FHitResult HitResult;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, Start, End, ECC_Visibility, Params);
+
+	AActor* HitActor = bHit ? HitResult.GetActor() : nullptr;
+
+	if(HitActor&&HitActor->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
 }

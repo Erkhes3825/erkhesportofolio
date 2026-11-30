@@ -27,7 +27,23 @@ class AMyProjectCharacter : public ACharacter
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override; 
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)override;
 
+	UPROPERTY(EditAnywhere,Category="Interact")
+	float InteractDistance = 300.0f;
+
+	UPROPERTY(EditAnywhere,Category="Interact")
+	TSubclassOf<UUserWidget>InteractWidgetClass;
+
+private:
+	UPROPERTY()
+	UUserWidget* InteractWidgetInstance;
+
+	UPROPERTY()
+	AActor* CurrentInteractTarget;
+
+	void CheckForInteractable();
+	void Interact();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
 	TSubclassOf<UUserWidget> CrosshairWidgetClass;
