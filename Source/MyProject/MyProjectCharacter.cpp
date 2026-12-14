@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MyProjectCharacter.h"
+#include "SwitchableInterface.h"
 #include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -12,7 +13,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Blueprint/UserWidget.h" 
+#include "Blueprint/UserWidget.h"
 #include "MyProject.h"
 
 AMyProjectCharacter::AMyProjectCharacter()
@@ -58,6 +59,7 @@ void AMyProjectCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AMyProjectCharacter::Interact);
+
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
@@ -130,7 +132,7 @@ void AMyProjectCharacter::BeginPlay()
 		{
 			if (DefaultMappingContext)
 			{
-				Subsystem->AddMappingContext(DefaultMappingContext, 0);	
+				Subsystem->AddMappingContext(DefaultMappingContext, 0);
 			}
 		}
 	}
@@ -150,7 +152,7 @@ void AMyProjectCharacter::BeginPlay()
 		if (InteractWidgetInstance)
 		{
 			InteractWidgetInstance->AddToViewport();
-			InteractWidgetInstance->SetVisibility(ESlateVisibility::Hidden);	
+			InteractWidgetInstance->SetVisibility(ESlateVisibility::Hidden);
 		}
 	}
 }
@@ -160,7 +162,6 @@ void AMyProjectCharacter::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 	CheckForInteractable();
 
-	
 	if (bIsHolding && PhysicsHandle && PhysicsHandle->GetGrabbedComponent())
 	{
 		FVector CameraLocation;
@@ -218,6 +219,7 @@ void AMyProjectCharacter::GrabOrRelease()
 		}
 	}
 }
+
 void AMyProjectCharacter::CheckForInteractable()
 {
 	FVector Start;
@@ -233,5 +235,28 @@ void AMyProjectCharacter::CheckForInteractable()
 
 	AActor* HitActor = bHit ? HitResult.GetActor() : nullptr;
 
-	if(HitActor&&HitActor->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
+	if (HitActor && HitActor->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
+	{
+		CurrentInteractTarget = HitActor;
+		if (InteractWidgetInstance)
+		{
+			InteractWidgetInstance->SetVisibility(ESlateVisibility::Visible);
+		}
+	}
+	else
+	{
+		CurrentInteractTarget = nullptr;
+		if (InteractWidgetInstance)
+		{
+			InteractWidgetInstance->SetVisibility(ESlateVisibility::Hidden);
+		}
+	}
+}
+
+void AMyProjectCharacter::Interact()
+{
+	if (CurrentInteractTarget && CurrentInteractTarget->GetClass()->ImplementsInterface(USwitchableInterface::StaticClass()))
+	{
+		ISwitchableInterface::Execute_OnActivate(CurrentInteractTarget);
+	}
 }
