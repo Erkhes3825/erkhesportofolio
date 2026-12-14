@@ -18,22 +18,23 @@ struct FInputActionValue;
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 /**
- *  A basic first person character
+ * A basic first person character
  */
 UCLASS(abstract)
 class AMyProjectCharacter : public ACharacter
 {
 	GENERATED_BODY()
+
 protected:
 	virtual void BeginPlay() override;
-	virtual void Tick(float DeltaTime) override; 
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)override;
+	virtual void Tick(float DeltaTime) override;
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-	UPROPERTY(EditAnywhere,Category="Interact")
+	UPROPERTY(EditAnywhere, Category = "Interact")
 	float InteractDistance = 300.0f;
 
-	UPROPERTY(EditAnywhere,Category="Interact")
-	TSubclassOf<UUserWidget>InteractWidgetClass;
+	UPROPERTY(EditAnywhere, Category = "Interact")
+	TSubclassOf<UUserWidget> InteractWidgetClass;
 
 private:
 	UPROPERTY()
@@ -45,7 +46,8 @@ private:
 	void CheckForInteractable();
 	void Interact();
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI")
+	// ★ AllowPrivateAccess を追加
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI", meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<UUserWidget> CrosshairWidgetClass;
 
 	UPROPERTY()
@@ -59,10 +61,10 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FirstPersonCameraComponent;
 
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category=Input,meta= (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	class UInputMappingContext* DefaultMappingContext;
-protected:
 
+protected:
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* JumpAction;
@@ -86,7 +88,6 @@ public:
 	AMyProjectCharacter();
 
 protected:
-
 	/** Called from Input Actions for movement input */
 	void MoveInput(const FInputActionValue& Value);
 
@@ -109,14 +110,7 @@ protected:
 	UFUNCTION(BlueprintCallable, Category = "Input")
 	virtual void DoJumpEnd();
 
-protected:
-
-	/** Set up input action bindings */
-	virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;
-
-
 public:
-
 	/** Returns the first person mesh **/
 	USkeletalMeshComponent* GetFirstPersonMesh() const { return FirstPersonMesh; }
 

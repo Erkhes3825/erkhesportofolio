@@ -25,6 +25,6 @@ public:
 	UFUNCTION(BlueprintCallable,BlueprintNativeEvent, Category="Interact")
 	void OnActivate();
 
-	UFUNCTION(BlueprintNativeEvent,BlueprintCallable,Catergory="Intercat")
+	UFUNCTION(BlueprintNativeEvent,BlueprintCallable,Category="Intercat")
 	FText GetInteractPrompt();
 };
